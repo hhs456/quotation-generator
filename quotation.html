@@ -47,7 +47,7 @@
     <div class="header-info">
         <div>
             <label>買受人：</label>
-            <input type="text" id="buyer" list="clientList" value="" placeholder="輸入或選取買受人" style="width: 120px;">
+            <input type="text" id="buyer" data-autocomplete-source="clientList" value="" placeholder="輸入或選取買受人" style="width: 120px;">
             <span class="buyer-brand">台照</span>
             <button type="button" id="reapplyPriceBtn" class="btn-purple btn-sm no-print" style="margin-left: 5px;">🔄 重新套用客戶專屬價</button>
         </div>
@@ -161,7 +161,7 @@
             <h4 class="section-title-red">商品基本資料庫 (預設價格)</h4>
             <div class="add-memory-box">
                 <input type="text" id="newMemName" placeholder="輸入商品名稱" style="flex: 2;">
-                <input type="text" list="unitList" id="newMemUnit" placeholder="預設單位" style="flex: 1;">
+                <input type="text" data-autocomplete-source="unitList" id="newMemUnit" placeholder="預設單位" style="flex: 1;">
                 <input type="number" id="newMemPrice" placeholder="預設單價" style="flex: 1;">
                 <button type="button" id="addProductBtn" class="btn-sm">➕ 新增商品</button>
             </div>
@@ -209,7 +209,7 @@
             <div class="client-pricing-panel">
                 <h4>為此客戶新增專屬定價商品</h4>
                 <div class="flex-row">
-                    <input type="text" list="productList" id="newClientProdName" placeholder="選取或輸入商品名稱" style="flex: 2;">
+                    <input type="text" data-autocomplete-source="productList" id="newClientProdName" placeholder="選取或輸入商品名稱" style="flex: 2;">
                     <input type="number" id="newClientProdPrice" placeholder="專屬單價" style="flex: 1;">
                     <button type="button" id="addClientPriceBtn" class="btn-purple btn-sm">➕ 新增專屬定價</button>
                 </div>
@@ -282,7 +282,7 @@
 <!-- 列印專用輸出（熱感單據 / 統計報表），畫面上恆隱藏 -->
 <div id="printDoc" aria-hidden="true"></div>
 
-<!-- 自動完成資料清單 -->
+<!-- 自訂建議清單使用的隱藏資料來源，不直接綁定原生 input[list] -->
 <datalist id="productList"></datalist>
 <datalist id="unitList"></datalist>
 <datalist id="clientList"></datalist>

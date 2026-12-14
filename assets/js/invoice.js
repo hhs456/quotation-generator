@@ -75,7 +75,7 @@ function addRow(data = null) {
 
     tr.innerHTML = `
         <td>${rowCount}</td>
-        <td><input type="text" list="productList" class="item-name" value="${esc(nameVal)}" placeholder="輸入或選取商品"></td>
+        <td><input type="text" data-autocomplete-source="productList" class="item-name" value="${esc(nameVal)}" placeholder="輸入或選取商品"></td>
         <td>
             <div class="qty-container">
                 <input type="number" class="item-qty" value="${esc(qtyVal)}" placeholder="數量">
@@ -112,6 +112,7 @@ function addRow(data = null) {
         applyProductDefaults();
         handleUserAction();
     });
+    bindAutocomplete(nameInput);
     qtyInput.addEventListener('input', function () {
         updateRowAmount(tr);
         handleUserAction();

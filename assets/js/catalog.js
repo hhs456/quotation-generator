@@ -98,12 +98,13 @@ function renderProductManager() {
         let tr = document.createElement('tr');
         tr.innerHTML = `
             <td><strong>${esc(name)}</strong></td>
-            <td><input type="text" list="unitList" value="${esc(db[name].unit)}" data-field="product-unit" data-name="${esc(name)}"></td>
+            <td><input type="text" data-autocomplete-source="unitList" value="${esc(db[name].unit)}" data-field="product-unit" data-name="${esc(name)}"></td>
             <td><input type="number" value="${esc(db[name].price)}" data-field="product-price" data-name="${esc(name)}"></td>
             <td><button type="button" class="btn-xs" data-action="delete-product" data-name="${esc(name)}">刪除</button></td>
         `;
         tbody.appendChild(tr);
     }
+    tbody.querySelectorAll('[data-autocomplete-source]').forEach(bindAutocomplete);
 }
 
 function addNewMemoryItem() {

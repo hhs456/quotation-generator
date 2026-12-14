@@ -1,5 +1,5 @@
 /*
- * 估價單產生器 — datalist 同步、事件綁定、啟動流程
+ * 估價單產生器 — 建議清單同步、事件綁定、啟動流程
  * Copyright (C) 2026 Hanson
  *
  * This program is free software: you can redistribute it and/or modify
@@ -19,9 +19,154 @@
 'use strict';
 
 /* ==========================================================================
-   app.js — datalist 同步、事件綁定、啟動流程
+   app.js — 建議清單同步、事件綁定、啟動流程
    載入順序第 10 棒（最後）：依賴前面所有檔。
    ========================================================================== */
+
+let autocompleteSequence = 0;
+let activeAutocompleteCloser = null;
+
+function bindAutocomplete(input) {
+    if (!input || input.dataset.autocompleteBound === 'true') return;
+    let sourceId = input.dataset.autocompleteSource || input.getAttribute('list');
+    let source = document.getElementById(sourceId);
+    if (!sourceId || !source) return;
+
+    let wrapper = document.createElement('div');
+    wrapper.className = 'autocomplete-field';
+    if (input.classList.contains('item-name')) wrapper.classList.add('product-autocomplete');
+    if (input.style.flex) wrapper.style.flex = input.style.flex;
+    if (input.style.width) wrapper.style.width = input.style.width;
+    input.parentNode.insertBefore(wrapper, input);
+    wrapper.appendChild(input);
+
+    let toggle = document.createElement('button');
+    toggle.type = 'button';
+    toggle.className = 'autocomplete-toggle';
+    toggle.textContent = '▾';
+    let itemLabel = sourceId === 'clientList' ? '買受人' : sourceId === 'unitList' ? '單位' : '商品';
+    toggle.setAttribute('aria-label', `展開${itemLabel}清單`);
+    toggle.title = `展開${itemLabel}清單`;
+
+    let list = document.createElement('div');
+    list.id = 'autocomplete-options-' + (++autocompleteSequence);
+    list.className = 'autocomplete-options';
+    list.setAttribute('role', 'listbox');
+    list.setAttribute('aria-label', `${itemLabel}建議`);
+    list.hidden = true;
+    wrapper.append(toggle, list);
+
+    input.dataset.autocompleteBound = 'true';
+    input.classList.add('autocomplete-input');
+    input.removeAttribute('list');
+    input.removeAttribute('data-autocomplete-source');
+    input.autocomplete = 'off';
+    input.style.flex = '1 1 auto';
+    input.style.width = '1%';
+    input.style.minWidth = '0';
+    input.setAttribute('role', 'combobox');
+    input.setAttribute('aria-label', input.getAttribute('aria-label') || input.placeholder || itemLabel);
+    input.setAttribute('aria-autocomplete', 'list');
+    input.setAttribute('aria-haspopup', 'listbox');
+    input.setAttribute('aria-expanded', 'false');
+    input.setAttribute('aria-controls', list.id);
+    toggle.setAttribute('aria-controls', list.id);
+    toggle.setAttribute('aria-expanded', 'false');
+
+    let activeIndex = -1;
+
+    function closeList() {
+        if (activeAutocompleteCloser === closeList) activeAutocompleteCloser = null;
+        list.hidden = true;
+        wrapper.classList.remove('is-open');
+        list.classList.remove('opens-above');
+        input.setAttribute('aria-expanded', 'false');
+        toggle.setAttribute('aria-expanded', 'false');
+        activeIndex = -1;
+    }
+
+    function updateActiveOption() {
+        Array.from(list.children).forEach((option, index) => {
+            let active = index === activeIndex;
+            option.setAttribute('aria-selected', active ? 'true' : 'false');
+            option.classList.toggle('is-active', active);
+        });
+        if (activeIndex >= 0) list.children[activeIndex].scrollIntoView({ block: 'nearest' });
+    }
+
+    function renderList(forceOpen) {
+        let options = Array.from(source.options, option => option.value);
+        let query = input.value.trim().toLocaleLowerCase();
+        let matches = options.filter(value => !query || value.toLocaleLowerCase().includes(query));
+
+        list.replaceChildren();
+        activeIndex = -1;
+        matches.forEach(value => {
+            let option = document.createElement('button');
+            option.type = 'button';
+            option.className = 'autocomplete-option';
+            option.setAttribute('role', 'option');
+            option.setAttribute('aria-selected', 'false');
+            option.textContent = value;
+            option.addEventListener('mousedown', event => event.preventDefault());
+            option.addEventListener('click', () => {
+                input.value = value;
+                input.dispatchEvent(new Event('input', { bubbles: true }));
+                input.dispatchEvent(new Event('change', { bubbles: true }));
+                closeList();
+            });
+            list.appendChild(option);
+        });
+
+        let isOpen = matches.length > 0 && (forceOpen || query !== '');
+        if (isOpen && activeAutocompleteCloser && activeAutocompleteCloser !== closeList) {
+            activeAutocompleteCloser();
+        }
+        if (isOpen) activeAutocompleteCloser = closeList;
+        else if (activeAutocompleteCloser === closeList) activeAutocompleteCloser = null;
+        let rect = wrapper.getBoundingClientRect();
+        let estimatedHeight = Math.min(240, matches.length * 34);
+        let opensAbove = window.innerHeight - rect.bottom < estimatedHeight && rect.top > estimatedHeight;
+        list.hidden = !isOpen;
+        list.classList.toggle('opens-above', isOpen && opensAbove);
+        wrapper.classList.toggle('is-open', isOpen);
+        input.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+        toggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+    }
+
+    input.addEventListener('input', () => renderList(false));
+    input.addEventListener('focus', () => {
+        if (input.value.trim()) renderList(false);
+    });
+    input.addEventListener('blur', closeList);
+    input.addEventListener('keydown', event => {
+        if (event.key === 'ArrowDown') {
+            if (list.hidden) renderList(true);
+            if (list.children.length > 0) {
+                activeIndex = Math.min(activeIndex + 1, list.children.length - 1);
+                updateActiveOption();
+            }
+            event.preventDefault();
+        } else if (event.key === 'ArrowUp' && !list.hidden) {
+            activeIndex = Math.max(activeIndex - 1, 0);
+            updateActiveOption();
+            event.preventDefault();
+        } else if (event.key === 'Enter' && activeIndex >= 0) {
+            list.children[activeIndex].click();
+            event.preventDefault();
+        } else if (event.key === 'Escape' && !list.hidden) {
+            closeList();
+            event.preventDefault();
+        }
+    });
+    toggle.addEventListener('mousedown', event => event.preventDefault());
+    toggle.addEventListener('click', () => {
+        let shouldOpen = list.hidden;
+        input.focus({ preventScroll: true });
+        if (shouldOpen) renderList(true);
+        else closeList();
+    });
+}
 
 function updateUnitDatalist() {
     let datalist = document.getElementById('unitList');
@@ -173,6 +318,10 @@ function bindStaticButtons() {
     Object.keys(STATIC_BINDINGS).forEach(id => {
         let el = document.getElementById(id);
         if (el) el.addEventListener('click', STATIC_BINDINGS[id]);
+    });
+
+    ['buyer', 'newMemUnit', 'newClientProdName'].forEach(id => {
+        bindAutocomplete(document.getElementById(id));
     });
 
     let select = document.getElementById('selectedClientSelect');

@@ -48,7 +48,7 @@ h2 {
     flex-wrap: wrap;
     gap: 10px;
 }
-.header-info div {
+.header-info > div {
     display: flex;
     gap: 5px;
     align-items: center;
@@ -79,6 +79,78 @@ td input {
 td input:focus {
     outline: 1px solid #d9534f;
     background: #fff;
+}
+.autocomplete-field {
+    position: relative;
+    display: flex;
+    width: 100%;
+    min-width: 0;
+}
+.autocomplete-field.product-autocomplete {
+    min-width: 160px;
+}
+.autocomplete-field .autocomplete-input {
+    flex: 1 1 auto;
+    width: 1%;
+    min-width: 0;
+}
+td .autocomplete-field .item-name {
+    border: 1px solid #ccc;
+    border-right: 0;
+    border-radius: 4px 0 0 4px;
+    background: #fff;
+    text-align: left;
+}
+.autocomplete-toggle {
+    flex: 0 0 30px;
+    padding: 0 6px;
+    border: 1px solid #ccc;
+    border-radius: 0 4px 4px 0;
+    background: #fff;
+    color: #333;
+    font-size: 12px;
+}
+.autocomplete-toggle:hover {
+    background: #f4f4f9;
+}
+.autocomplete-field.is-open {
+    z-index: 10;
+}
+.autocomplete-options {
+    position: absolute;
+    top: calc(100% + 2px);
+    left: 0;
+    right: 0;
+    z-index: 11;
+    min-width: 160px;
+    max-width: calc(100vw - 24px);
+    max-height: 240px;
+    overflow-y: auto;
+    border: 1px solid #bbb;
+    border-radius: 4px;
+    background: #fff;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+    text-align: left;
+}
+.autocomplete-options.opens-above {
+    top: auto;
+    bottom: calc(100% + 2px);
+}
+.autocomplete-option {
+    display: block;
+    width: 100%;
+    padding: 7px 10px;
+    border: 0;
+    border-radius: 0;
+    background: #fff;
+    color: #333;
+    text-align: left;
+    font-size: 14px;
+}
+.autocomplete-option:hover,
+.autocomplete-option.is-active {
+    background: #fdf2f2;
+    color: #c9302c;
 }
 .qty-container {
     display: flex;
@@ -441,6 +513,16 @@ button:hover {
     }
     .no-print {
         display: none !important;
+    }
+    .autocomplete-toggle,
+    .autocomplete-options {
+        display: none !important;
+    }
+    .autocomplete-field {
+        min-width: 0;
+    }
+    td .autocomplete-field > input {
+        width: 100%;
     }
     input {
         border: none !important;
