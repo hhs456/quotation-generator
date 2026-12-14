@@ -97,25 +97,32 @@
     </div>
 
     <div id="appVersion" class="app-version no-print"></div>
+    <footer class="site-credit no-print" aria-label="版權資訊">
+        <span>Copyright © 2026 Hanson. All rights reserved.</span>
+        <span class="site-credit-studio">TinkerPump 個人工作室</span>
+        <span class="site-credit-powered">Powered by Kilo Code · GPT-6 Luna</span>
+    </footer>
 </div>
 
 <!-- 歷史單據管理彈跳視窗 -->
 <div id="historyModal" class="modal no-print">
     <div class="modal-content">
         <h3>歷史單據管理</h3>
-        <p class="hint-text">您可以檢視、載入或刪除過去儲存的單據紀錄。</p>
-        <table class="modal-table">
-            <thead>
-                <tr>
-                    <th style="width: 20%;">單號</th>
-                    <th style="width: 25%;">買受人</th>
-                    <th style="width: 25%;">日期</th>
-                    <th style="width: 15%;">總金額</th>
-                    <th style="width: 15%;">操作</th>
-                </tr>
-            </thead>
-            <tbody id="historyTableBody"></tbody>
-        </table>
+        <div class="modal-body">
+            <p class="hint-text">您可以檢視、載入或刪除過去儲存的單據紀錄。</p>
+            <table class="modal-table">
+                <thead>
+                    <tr>
+                        <th style="width: 20%;">單號</th>
+                        <th style="width: 25%;">買受人</th>
+                        <th style="width: 25%;">日期</th>
+                        <th style="width: 15%;">總金額</th>
+                        <th style="width: 15%;">操作</th>
+                    </tr>
+                </thead>
+                <tbody id="historyTableBody"></tbody>
+            </table>
+        </div>
         <div class="modal-footer">
             <button type="button" class="btn-secondary" data-action="close-modal" data-target="historyModal">關閉視窗</button>
         </div>
@@ -127,48 +134,50 @@
     <div class="modal-content">
         <h3>商品管理與店家設定</h3>
 
-        <h4 class="section-title-red">店家名稱</h4>
-        <div class="add-memory-box">
-            <input type="text" id="shopNameInput" placeholder="輸入你的店家名稱（留空則不顯示）" style="flex: 1;">
+        <div class="modal-body">
+            <h4 class="section-title-red">店家名稱</h4>
+            <div class="add-memory-box">
+                <input type="text" id="shopNameInput" placeholder="輸入你的店家名稱（留空則不顯示）" style="flex: 1;">
+            </div>
+            <p class="hint-text">顯示在熱感單據、統計報表與 A4 列印頁首。<strong>留空並離開欄位</strong>即不顯示店家名稱，單據只印「估 價 單」。此設定只存本機瀏覽器，不會寫入 JSON 檔案。</p>
+
+            <h4 class="section-title-red">顧客簽章欄</h4>
+            <div class="add-memory-box">
+                <label class="toggle-label"><input type="checkbox" id="signatureToggle"> 在熱感單據底部印出「顧客簽章 ＿＿＿＿」</label>
+            </div>
+            <p class="hint-text"><strong>預設關閉</strong>。勾選後只影響<strong>熱感單據</strong>（10cm／8cm）；A4 列印與統計報表本來就沒有簽章欄，不受此設定影響。此設定只存本機瀏覽器，不會寫入 JSON 檔案。</p>
+
+            <hr class="divider">
+
+            <h4 class="section-title-red">單位管理</h4>
+            <div class="add-memory-box">
+                <input type="text" id="newUnitName" placeholder="輸入新單位名稱 (例如: 箱、盒)" style="flex: 2;">
+                <button type="button" id="addUnitBtn" class="btn-sm">➕ 新增單位</button>
+            </div>
+            <div id="unitListContainer" class="flex-wrap-gap" style="margin-bottom: 20px;"></div>
+
+            <hr class="divider">
+
+            <h4 class="section-title-red">商品基本資料庫 (預設價格)</h4>
+            <div class="add-memory-box">
+                <input type="text" id="newMemName" placeholder="輸入商品名稱" style="flex: 2;">
+                <input type="text" list="unitList" id="newMemUnit" placeholder="預設單位" style="flex: 1;">
+                <input type="number" id="newMemPrice" placeholder="預設單價" style="flex: 1;">
+                <button type="button" id="addProductBtn" class="btn-sm">➕ 新增商品</button>
+            </div>
+
+            <table class="modal-table">
+                <thead>
+                    <tr>
+                        <th style="width: 35%;">品名</th>
+                        <th style="width: 25%;">預設單位</th>
+                        <th style="width: 25%;">預設單價</th>
+                        <th style="width: 15%;">操作</th>
+                    </tr>
+                </thead>
+                <tbody id="memoryTableBody"></tbody>
+            </table>
         </div>
-        <p class="hint-text">顯示在熱感單據、統計報表與 A4 列印頁首。<strong>留空並離開欄位</strong>即不顯示店家名稱，單據只印「估 價 單」。此設定只存本機瀏覽器，不會寫入 JSON 檔案。</p>
-
-        <h4 class="section-title-red">顧客簽章欄</h4>
-        <div class="add-memory-box">
-            <label class="toggle-label"><input type="checkbox" id="signatureToggle"> 在熱感單據底部印出「顧客簽章 ＿＿＿＿」</label>
-        </div>
-        <p class="hint-text"><strong>預設關閉</strong>。勾選後只影響<strong>熱感單據</strong>（10cm／8cm）；A4 列印與統計報表本來就沒有簽章欄，不受此設定影響。此設定只存本機瀏覽器，不會寫入 JSON 檔案。</p>
-
-        <hr class="divider">
-
-        <h4 class="section-title-red">單位管理</h4>
-        <div class="add-memory-box">
-            <input type="text" id="newUnitName" placeholder="輸入新單位名稱 (例如: 箱、盒)" style="flex: 2;">
-            <button type="button" id="addUnitBtn" class="btn-sm">➕ 新增單位</button>
-        </div>
-        <div id="unitListContainer" class="flex-wrap-gap" style="margin-bottom: 20px;"></div>
-
-        <hr class="divider">
-
-        <h4 class="section-title-red">商品基本資料庫 (預設價格)</h4>
-        <div class="add-memory-box">
-            <input type="text" id="newMemName" placeholder="輸入商品名稱" style="flex: 2;">
-            <input type="text" list="unitList" id="newMemUnit" placeholder="預設單位" style="flex: 1;">
-            <input type="number" id="newMemPrice" placeholder="預設單價" style="flex: 1;">
-            <button type="button" id="addProductBtn" class="btn-sm">➕ 新增商品</button>
-        </div>
-
-        <table class="modal-table">
-            <thead>
-                <tr>
-                    <th style="width: 35%;">品名</th>
-                    <th style="width: 25%;">預設單位</th>
-                    <th style="width: 25%;">預設單價</th>
-                    <th style="width: 15%;">操作</th>
-                </tr>
-            </thead>
-            <tbody id="memoryTableBody"></tbody>
-        </table>
 
         <div class="modal-footer">
             <button type="button" class="btn-secondary" data-action="close-modal" data-target="memoryModal">關閉視窗</button>
@@ -180,43 +189,45 @@
 <div id="clientModal" class="modal no-print">
     <div class="modal-content modal-content-client">
         <h3>👥 客戶管理</h3>
-        <p class="hint-text">新增客戶，並為該客戶自由新增與刪除專屬定價商品（未設定專屬價的商品將自動採用商品管理的基底預設價）。</p>
+        <div class="modal-body">
+            <p class="hint-text">新增客戶，並為該客戶自由新增與刪除專屬定價商品（未設定專屬價的商品將自動採用商品管理的基底預設價）。</p>
 
-        <div class="add-memory-box add-memory-box-client">
-            <input type="text" id="newClientNameInput" placeholder="輸入新客戶名稱 (例如: 中正分店)" style="flex: 2;">
-            <button type="button" id="addClientBtn" class="btn-purple btn-sm">➕ 新增客戶</button>
-        </div>
-
-        <div class="add-memory-box add-memory-box-client add-memory-box-column">
-            <div class="flex-row">
-                <label class="label-bold">選擇客戶：</label>
-                <select id="selectedClientSelect" class="modal-select"></select>
-                <button type="button" id="deleteClientBtn" class="btn-sm">🗑️ 刪除客戶</button>
-                <button type="button" id="clearClientBtn" class="btn-danger btn-sm">✖ 僅清除專屬價</button>
+            <div class="add-memory-box add-memory-box-client">
+                <input type="text" id="newClientNameInput" placeholder="輸入新客戶名稱 (例如: 中正分店)" style="flex: 2;">
+                <button type="button" id="addClientBtn" class="btn-purple btn-sm">➕ 新增客戶</button>
             </div>
-        </div>
 
-        <div class="client-pricing-panel">
-            <h4>為此客戶新增專屬定價商品</h4>
-            <div class="flex-row">
-                <input type="text" list="productList" id="newClientProdName" placeholder="選取或輸入商品名稱" style="flex: 2;">
-                <input type="number" id="newClientProdPrice" placeholder="專屬單價" style="flex: 1;">
-                <button type="button" id="addClientPriceBtn" class="btn-purple btn-sm">➕ 新增專屬定價</button>
+            <div class="add-memory-box add-memory-box-client add-memory-box-column">
+                <div class="flex-row">
+                    <label class="label-bold">選擇客戶：</label>
+                    <select id="selectedClientSelect" class="modal-select"></select>
+                    <button type="button" id="deleteClientBtn" class="btn-sm">🗑️ 刪除客戶</button>
+                    <button type="button" id="clearClientBtn" class="btn-danger btn-sm">✖ 僅清除專屬價</button>
+                </div>
             </div>
-        </div>
 
-        <div class="client-pricing-scroll">
-            <table class="modal-table">
-                <thead>
-                    <tr>
-                        <th style="width: 40%;">商品名稱</th>
-                        <th style="width: 25%;">基底預設單價</th>
-                        <th style="width: 25%;">該客戶專屬單價</th>
-                        <th style="width: 10%;">操作</th>
-                    </tr>
-                </thead>
-                <tbody id="clientPricingTableBody"></tbody>
-            </table>
+            <div class="client-pricing-panel">
+                <h4>為此客戶新增專屬定價商品</h4>
+                <div class="flex-row">
+                    <input type="text" list="productList" id="newClientProdName" placeholder="選取或輸入商品名稱" style="flex: 2;">
+                    <input type="number" id="newClientProdPrice" placeholder="專屬單價" style="flex: 1;">
+                    <button type="button" id="addClientPriceBtn" class="btn-purple btn-sm">➕ 新增專屬定價</button>
+                </div>
+            </div>
+
+            <div class="client-pricing-scroll">
+                <table class="modal-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 40%;">商品名稱</th>
+                            <th style="width: 25%;">基底預設單價</th>
+                            <th style="width: 25%;">該客戶專屬單價</th>
+                            <th style="width: 10%;">操作</th>
+                        </tr>
+                    </thead>
+                    <tbody id="clientPricingTableBody"></tbody>
+                </table>
+            </div>
         </div>
 
         <div class="modal-footer">
@@ -229,35 +240,37 @@
 <div id="reportModal" class="modal no-print">
     <div class="modal-content modal-content-report">
         <h3>📊 客戶購貨統計</h3>
-        <p class="hint-text">統計來源為「歷史單據」（需先按 💾 儲存單據）。預設為今日，可改用快捷期間或自訂起訖日；客戶選「全部客戶」則不分客戶彙整。</p>
+        <div class="modal-body">
+            <p class="hint-text">統計來源為「歷史單據」（需先按 💾 儲存單據）。預設為今日，可改用快捷期間或自訂起訖日；客戶選「全部客戶」則不分客戶彙整。</p>
 
-        <div class="report-controls">
-            <div class="flex-row">
-                <label class="label-bold">客戶：</label>
-                <select id="reportClientSelect" class="modal-select"></select>
+            <div class="report-controls">
+                <div class="flex-row">
+                    <label class="label-bold">客戶：</label>
+                    <select id="reportClientSelect" class="modal-select"></select>
+                </div>
+                <div class="flex-row">
+                    <label class="label-bold">期間：</label>
+                    <input type="date" id="reportFrom">
+                    <span>至</span>
+                    <input type="date" id="reportTo">
+                </div>
+                <div class="flex-row">
+                    <label class="label-bold">紙張：</label>
+                    <select id="reportPaperSelect" class="paper-select report-paper-select"></select>
+                    <span class="hint-text">影響下方預覽與「列印報表」的版型</span>
+                </div>
+                <div id="reportPresets" class="flex-wrap-gap">
+                    <button type="button" class="btn-sm btn-neutral" data-action="report-preset" data-preset="today">今日</button>
+                    <button type="button" class="btn-sm btn-neutral" data-action="report-preset" data-preset="month">本月</button>
+                    <button type="button" class="btn-sm btn-neutral" data-action="report-preset" data-preset="prevMonth">上月</button>
+                    <button type="button" class="btn-sm btn-neutral" data-action="report-preset" data-preset="quarter">本季</button>
+                    <button type="button" class="btn-sm btn-neutral" data-action="report-preset" data-preset="year">今年</button>
+                    <button type="button" class="btn-sm btn-neutral" data-action="report-preset" data-preset="all">全部</button>
+                </div>
             </div>
-            <div class="flex-row">
-                <label class="label-bold">期間：</label>
-                <input type="date" id="reportFrom">
-                <span>至</span>
-                <input type="date" id="reportTo">
-            </div>
-            <div class="flex-row">
-                <label class="label-bold">紙張：</label>
-                <select id="reportPaperSelect" class="paper-select report-paper-select"></select>
-                <span class="hint-text">影響下方預覽與「列印報表」的版型</span>
-            </div>
-            <div id="reportPresets" class="flex-wrap-gap">
-                <button type="button" class="btn-sm btn-neutral" data-action="report-preset" data-preset="today">今日</button>
-                <button type="button" class="btn-sm btn-neutral" data-action="report-preset" data-preset="month">本月</button>
-                <button type="button" class="btn-sm btn-neutral" data-action="report-preset" data-preset="prevMonth">上月</button>
-                <button type="button" class="btn-sm btn-neutral" data-action="report-preset" data-preset="quarter">本季</button>
-                <button type="button" class="btn-sm btn-neutral" data-action="report-preset" data-preset="year">今年</button>
-                <button type="button" class="btn-sm btn-neutral" data-action="report-preset" data-preset="all">全部</button>
-            </div>
+
+            <div id="reportResult" class="report-result"></div>
         </div>
-
-        <div id="reportResult" class="report-result"></div>
 
         <div class="modal-footer">
             <button type="button" id="printReportBtn" class="btn-dark btn-sm">🖨️ 列印報表</button>

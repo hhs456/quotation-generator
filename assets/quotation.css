@@ -226,19 +226,27 @@ button:hover {
     align-items: center;
 }
 .modal-content {
+    display: flex;
+    flex-direction: column;
     background-color: #fff;
     padding: 25px;
     border-radius: 8px;
-    width: 800px;
+    width: min(800px, calc(100vw - 32px));
     max-height: 85vh;
-    overflow-y: auto;
+    overflow: hidden;
     box-shadow: 0 5px 15px rgba(0,0,0,0.3);
 }
 .modal-content h3 {
+    flex: 0 0 auto;
     margin-top: 0;
     color: #d9534f;
     border-bottom: 1px solid #eee;
     padding-bottom: 10px;
+}
+.modal-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
 }
 .modal-content-client {
     border-top: 5px solid #8e44ad;
@@ -363,8 +371,12 @@ button:hover {
     margin-bottom: 8px;
 }
 .modal-footer {
+    flex: 0 0 auto;
     text-align: right;
     margin-top: 15px;
+    padding-top: 12px;
+    border-top: 1px solid #eee;
+    background: #fff;
 }
 .divider {
     border: 0;
@@ -395,6 +407,27 @@ button:hover {
     font-size: 12px;
     color: #999;
     margin-top: 14px;
+}
+.site-credit {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 6px;
+    color: #888;
+    font-size: 12px;
+}
+.site-credit-studio {
+    padding-left: 8px;
+    border-left: 1px solid #ddd;
+    color: #666;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+}
+.site-credit-powered {
+    padding-left: 8px;
+    border-left: 1px solid #ddd;
+    color: #999;
 }
 @media print {
     body {
